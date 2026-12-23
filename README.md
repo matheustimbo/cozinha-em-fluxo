@@ -1,5 +1,5 @@
-# Cozinha em fluxo
+# Fogo Baixo
 
-Jogo: https://matheustimbo.github.io/cozinha-em-fluxo/
+Um balcão que só abre depois da meia-noite, quando chove. Jogue em https://matheustimbo.github.io/cozinha-em-fluxo/
 
-Este repositório guarda só a build web compilada. Build `20261110-143412-c739531`.
+Este repositório guarda só o jogo compilado. Build `20261223-160433-bcda5f2`.
