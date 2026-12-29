@@ -2,4 +2,4 @@
 
 Desenhe o trânsito de uma cozinha. Jogue em https://matheustimbo.github.io/cozinha-em-fluxo/
 
-Este repositório guarda só o jogo compilado. Build `20261228-174118-4bd021f`.
+Este repositório guarda só o jogo compilado. Build `20261229-003345-fee85f2`.
