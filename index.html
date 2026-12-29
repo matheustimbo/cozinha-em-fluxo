@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -29,7 +29,19 @@ for (const kind of ['keydown', 'keyup']) addEventListener(kind, (e) => {
   if (/^F\d+$/.test(e.key) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() !== 'z')) e.stopImmediatePropagation();
 }, true);
 const wait = document.getElementById('wait');
-const fail = (why, says = 'O jogo não abriu neste navegador. Atualize o navegador ou recarregue a página.') => {
+// The language, as godot/ui/lang.gd finds it.
+const TEXTS = {
+  pt: ['Acendendo o fogo…', 'Carregando', 'O jogo não abriu neste navegador. Atualize o navegador ou recarregue a página.', 'O jogo não terminou de carregar. Veja a conexão e recarregue a página.'],
+  en: ['Lighting the stove…', 'Loading', 'The game did not open in this browser. Update the browser or reload the page.', 'The game did not finish loading. Check your connection and reload the page.'],
+  es: ['Encendiendo el fuego…', 'Cargando', 'El juego no abrió en este navegador. Actualiza el navegador o recarga la página.', 'El juego no terminó de cargar. Revisa la conexión y recarga la página.'],
+};
+const short = (locale) => (locale ?? '').slice(0, 2).toLowerCase();
+const speaks = [new URLSearchParams(location.search).get('lang'), navigator.language].map(short).find((code, i) => i || code in TEXTS);
+const [LIGHTING, LOADING, SHUT, HALFWAY] = TEXTS[speaks] ?? TEXTS.en;
+document.documentElement.lang = speaks in TEXTS ? speaks : 'en';
+wait.querySelector('span').textContent = LIGHTING;
+wait.querySelector('progress').setAttribute('aria-label', LOADING);
+const fail = (why, says = SHUT) => {
   console.error(why);
   wait.textContent = says;
 };
@@ -67,7 +79,7 @@ window.fetch = async (url, options) => {
   let got = 0, tries = 0, first = null, now = null;
   const again = async (why) => {
     now = null;
-    if (++tries >= TRIES) { fail(why, 'O jogo não terminou de carregar. Veja a conexão e recarregue a página.'); throw why; }
+    if (++tries >= TRIES) { fail(why, HALFWAY); throw why; }
     await pause(Math.min(8000, 500 * 2 ** tries));
   };
   const begin = async () => {
@@ -95,7 +107,7 @@ window.fetch = async (url, options) => {
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) fail(missing.join('\n'));
 else {
-  new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2041336,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+  new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2062916,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
     onProgress: (done, all) => { if (all > 0) wait.querySelector('progress').value = done / all; },
   }).then(() => wait.remove(), fail);
 }
